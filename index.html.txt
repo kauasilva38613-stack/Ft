@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FutLive - Jogos de Futebol em Tempo Real</title>
+    <meta name="description" content="Acompanhe jogos de futebol em tempo real com placares ao vivo e estatísticas">
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-color: #198754;
+            --secondary-color: #146c43;
+            --accent-color: #dc3545;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #198754 0%, #146c43 100%);
+        }
+
+        .match-card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+            margin-bottom: 20px;
+            background: white;
+        }
+
+        .match-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .match-card.live {
+            border-left: 5px solid var(--accent-color);
+        }
+
+        .match-card .score {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .live-badge {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
+        .event {
+            padding: 2px 8px;
+            border-radius: 12px;
+            margin: 2px;
+            display: inline-block;
+            font-size: 0.8em;
+        }
+
+        .event.goal { background-color: #d4edda; color: #155724; }
+        .event.yellow { background-color: #fff3cd; color: #856404; }
+        .event.red { background-color: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-success">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-futbol"></i> FutLive
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#loginModal">
+                    <i class="fas fa-user"></i> Entrar
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero bg-dark text-white py-5">
+        <div class="container text-center">
+            <h1 class="display-4">Acompanhe o Futebol ao Vivo</h1>
+            <p class="lead">Placares em tempo real, estatísticas e muito mais</p>
+            <button class="btn btn-success btn-lg" data-bs-toggle="modal" data-bs-target="#subscriptionModal">
+                Assinar Agora - R$ 9,90/mês
+            </button>
+        </div>
+    </section>
+
+    <!-- Live Matches -->
+    <section class="py-5">
+        <div class="container">
+            <h2 class="text-center mb-4">
+                <i class="fas fa-fire text-danger"></i> JOGOS AO VIVO
+            </h2>
+            
+            <div id="liveMatches">
+                <!-- JavaScript will load matches here -->
+            </div>
+
+            <!-- Upcoming Matches -->
+            <h3 class="mt-5 mb-3">Próximos Jogos</h3>
+            <div id="upcomingMatches">
+                <!-- JavaScript will load upcoming matches here -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container text-center">
+            <p>&copy; 2024 FutLive. Todos os direitos reservados.</p>
+        </div>
+    </footer>
+
+    <!-- Modals -->
+    <div class="modal fade" id="loginModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Entrar no FutLive</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="loginForm">
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Senha</label>
+                            <input type="password" class="form-control" required>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100">Entrar</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="subscriptionModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Assinar FutLive Premium</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="text-center mb-4">
+                        <h3 class="text-success">R$ 9,90/mês</h3>
+                        <p>Acesso completo a todos os recursos</p>
+                    </div>
+                    <form id="subscriptionForm">
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" required>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100">Assinar Agora</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap & JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Dados mockados - Na prática viria de uma API
+        const mockMatches = {
+            live: [
+                {
+                    id: 1,
+                    league: "Campeonato Brasileiro Série A",
+                    homeTeam: "Flamengo",
+                    awayTeam: "Palmeiras",
+                    homeScore: 2,
+                    awayScore: 1,
+                    minute: 63,
+                    events: [
+                        { type: 'goal', player: 'Gabigol', minute: 23, team: 'home' },
+                        { type: 'goal', player: 'Raphael Veiga', minute: 45, team: 'away' },
+                        { type: 'goal', player: 'Pedro', minute: 58, team: 'home' },
+                        { type: 'yellow', player: 'Zé Rafael', minute: 62, team: 'away' }
+                    ],
+                    status: 'live'
+                }
+            ],
+            upcoming: [
+                {
+                    id: 3,
+                    league: "Campeonato Brasileiro Série A",
+                    homeTeam: "São Paulo",
+                    awayTeam: "Corinthians", 
+                    date: "2024-03-20",
+                    time: "16:00",
+                    status: 'scheduled'
+                }
+            ]
+        };
+
+        function renderLiveMatches() {
+            const container = document.getElementById('liveMatches');
+            
+            if (!mockMatches.live.length) {
+                container.innerHTML = '<div class="alert alert-info text-center">Nenhum jogo ao vivo no momento</div>';
+                return;
+            }
+
+            container.innerHTML = mockMatches.live.map(match => `
+                <div class="card match-card live">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge bg-light text-dark">${match.league}</span>
+                            <span class="live-badge">
+                                <i class="fas fa-circle"></i> AO VIVO ${match.minute}'
+                            </span>
+                        </div>
+                        
+                        <div class="row align-items-center">
+                            <div class="col-5 text-end">
+                                <strong>${match.homeTeam}</strong>
+                            </div>
+                            <div class="col-2 text-center">
+                                <span class="score">${match.homeScore} - ${match.awayScore}</span>
+                            </div>
+                            <div class="col-5">
+                                <strong>${match.awayTeam}</strong>
+                            </div>
+                        </div>
+
+                        ${match.events.length > 0 ? `
+                        <div class="match-events mt-3">
+                            <small class="text-muted">Eventos do jogo:</small><br>
+                            ${match.events.map(event => `
+                                <span class="event ${event.type}">
+                                    ${event.type === 'goal' ? '⚽' : event.type === 'yellow' ? '🟨' : '🟥'} 
+                                    ${event.minute}' ${event.player}
+                                </span>
+                            `).join('')}
+                        </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderUpcomingMatches() {
+            const container = document.getElementById('upcomingMatches');
+            container.innerHTML = mockMatches.upcoming.map(match => `
+                <div class="card match-card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge bg-light text-dark">${match.league}</span>
+                            <span class="text-muted">${match.date} às ${match.time}</span>
+                        </div>
+                        
+                        <div class="row align-items-center">
+                            <div class="col-5 text-end">
+                                <strong>${match.homeTeam}</strong>
+                            </div>
+                            <div class="col-2 text-center">
+                                <span class="text-muted">vs</span>
+                            </div>
+                            <div class="col-5">
+                                <strong>${match.awayTeam}</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Simular atualizações
+        setInterval(() => {
+            if (mockMatches.live.length > 0) {
+                const match = mockMatches.live[0];
+                if (match.minute < 90) match.minute += 1;
+                renderLiveMatches();
+            }
+        }, 10000);
+
+        document.addEventListener('DOMContentLoaded', function() {
+            renderLiveMatches();
+            renderUpcomingMatches();
+            
+            document.getElementById('loginForm')?.addEventListener('submit', function(e) {
+                e.preventDefault();
+                alert('Login realizado! Em produção, isso conectaria a um backend.');
+            });
+            
+            document.getElementById('subscriptionForm')?.addEventListener('submit', function(e) {
+                e.preventDefault();
+                alert('Assinatura realizada! Em produção, integraria com gateway de pagamento.');
+            });
+        });
+    </script>
+</body>
+</html>
